@@ -1,0 +1,24 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: C:\Users\zoghl\Documents\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never src\vulnerable\VulnerableTreasury.sol' running (wd: C:\Users\zoghl\Documents\ethershield)
+INFO:Detectors:
+Detector: missing-zero-check
+VulnerableTreasury.setOwner(address).newOwner (src/vulnerable/VulnerableTreasury.sol#16) lacks a zero-check on :
+		- owner = newOwner (src/vulnerable/VulnerableTreasury.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/vulnerable/VulnerableTreasury.sol#2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in VulnerableTreasury.withdrawAll() (src/vulnerable/VulnerableTreasury.sol#25-29):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableTreasury.sol#27)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/vulnerable/VulnerableTreasury.sol analyzed (1 contracts with 102 detectors), 3 result(s) found

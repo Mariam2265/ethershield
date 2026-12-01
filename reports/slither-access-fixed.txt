@@ -1,0 +1,16 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: C:\Users\zoghl\Documents\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never src\fixed\FixedTreasury.sol' running (wd: C:\Users\zoghl\Documents\ethershield)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+FixedTreasury.withdrawAll() (src/fixed/FixedTreasury.sol#25-28) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/fixed/FixedTreasury.sol#26)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in FixedTreasury.withdrawAll() (src/fixed/FixedTreasury.sol#25-28):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/fixed/FixedTreasury.sol#26)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Slither:src/fixed/FixedTreasury.sol analyzed (6 contracts with 102 detectors), 2 result(s) found
