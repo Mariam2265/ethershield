@@ -1,0 +1,38 @@
+Multiple frameworks detected: Foundry, solc, Solc-json. Using Foundry (highest priority). Use --compile-force-framework to override.
+'forge clean' running (wd: C:\Users\zoghl\Documents\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never src\vulnerable\VulnerableWallet.sol' running (wd: C:\Users\zoghl\Documents\ethershield)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#13-17) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#15-16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: tx-origin
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#13-17) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,Not owner) (src/vulnerable/VulnerableWallet.sol#14-15)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: missing-zero-check
+VulnerableWallet.transferTo(address,uint256).to (src/vulnerable/VulnerableWallet.sol#14) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#15-16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: solc-version
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (src/vulnerable/VulnerableWallet.sol#1-2)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#13-17):
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#15-16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: immutable-states
+VulnerableWallet.owner (src/vulnerable/VulnerableWallet.sol#5) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:src/vulnerable/VulnerableWallet.sol analyzed (1 contracts with 102 detectors), 6 result(s) found
