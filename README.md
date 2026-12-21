@@ -1,66 +1,123 @@
-## Foundry
+# EtherShield
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+Laboratoire pédagogique de sécurité des smart contracts Ethereum : exploitation contrôlée puis correction.
 
-Foundry consists of:
+> **Périmètre de sécurité :** réseau local Anvil uniquement (chain ID 31337), comptes publics de test et fonds fictifs. Ne jamais utiliser ces clés ni ces contrats sur un réseau public.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## Vulnérabilités
 
-## Documentation
+| Faille | Contrat vulnérable | Contrat corrigé | Correction |
+|---|---|---|---|
+| Reentrancy | `VulnerableVault` | `FixedVault` | Checks-Effects-Interactions et/ou ReentrancyGuard |
+| Access Control | `VulnerableTreasury` | `FixedTreasury` | Rôles OpenZeppelin |
+| tx.origin | `VulnerableWallet` | `FixedWallet` | Vérification avec `msg.sender` |
 
-https://book.getfoundry.sh/
+## Installation
 
-## Usage
+Prérequis : Git, [Foundry](https://getfoundry.sh), Slither. Sous Windows, utiliser Git Bash.
 
-### Build
-
-```shell
-$ forge build
+```bash
+git clone --recurse-submodules https://github.com/Mariam2265/ethershield.git
+cd ethershield
+forge build
 ```
 
-### Test
+## Tests
 
-```shell
-$ forge test
+```bash
+forge test
+forge test --match-contract ReentrancyTest -vv
+forge test --match-contract AccessControlTest -vv
+forge test --match-contract TxOriginTest -vv
 ```
 
-### Format
+Les tests couvrent l'exploitation, la protection après correction, le fuzzing et les invariants.
 
-```shell
-$ forge fmt
+## Analyse statique
+
+```bash
+slither .
 ```
 
-### Gas Snapshots
+## Démonstration sur Anvil
 
-```shell
-$ forge snapshot
+### 1. Lancer le nœud (terminal 1)
+
+```bash
+anvil
 ```
 
-### Anvil
+### 2. Préparer le terminal 2
 
-```shell
-$ anvil
+Comptes publics d'Anvil : compte 0 = victime/administrateur, compte 1 = attaquant.
+
+```bash
+export RPC=http://127.0.0.1:8545
+export KEY0=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+export KEY1=0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d
+export ATTACKER=0x70997970C51812dc3A010C7d01b50e0d17dc79C8
 ```
 
-### Deploy
+Après chaque déploiement, remplacer les `<...>` par les adresses affichées dans `== Logs ==`.
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+### 3. Reentrancy
+
+```bash
+forge script script/DeployReentrancy.s.sol --rpc-url $RPC --broadcast
+
+export VULN=<VulnerableVault>
+export ATK_VULN=<Attacker vulnerable>
+export FIXED=<FixedVault>
+export ATK_FIXED=<Attacker fixed>
+
+# Attaque : le vault passe de 5 ETH à 0
+cast call $VULN "totalFunds()(uint256)" --rpc-url $RPC
+cast send $ATK_VULN "attack()" --value 1ether --private-key $KEY1 --rpc-url $RPC
+cast call $VULN "totalFunds()(uint256)" --rpc-url $RPC
+cast call $ATK_VULN "stolen()(uint256)" --rpc-url $RPC
+
+# Corrigé : "Transfer failed", le vault garde 5 ETH
+cast send $ATK_FIXED "attack()" --value 1ether --private-key $KEY1 --rpc-url $RPC
+cast call $FIXED "totalFunds()(uint256)" --rpc-url $RPC
 ```
 
-### Cast
+### 4. Access Control
 
-```shell
-$ cast <subcommand>
+```bash
+forge script script/DeployAccessControl.s.sol --rpc-url $RPC --broadcast
+
+export VT=<VulnerableTreasury>
+export FT=<FixedTreasury>
+
+# Attaque : l'attaquant devient owner et vide la trésorerie
+cast send $VT "setOwner(address)" $ATTACKER --private-key $KEY1 --rpc-url $RPC
+cast call $VT "owner()(address)" --rpc-url $RPC
+cast send $VT "withdrawAll()" --private-key $KEY1 --rpc-url $RPC
+cast balance $VT --ether --rpc-url $RPC
+
+# Corrigé : AccessControlUnauthorizedAccount, solde 5 ETH
+cast send $FT "setFee(uint256)" 100 --private-key $KEY1 --rpc-url $RPC
+cast send $FT "withdrawAll()" --private-key $KEY1 --rpc-url $RPC
+cast balance $FT --ether --rpc-url $RPC
 ```
 
-### Help
+### 5. tx.origin
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
+```bash
+forge script script/DeployTxOrigin.s.sol --rpc-url $RPC --broadcast
+
+export WV=<VulnerableWallet>
+export PV=<Phishing vulnerable>
+export WF=<FixedWallet>
+export PF=<Phishing fixed>
+
+# Attaque : la victime appelle le contrat piégé, son wallet est vidé
+cast send $PV "claimAirdrop()" --private-key $KEY0 --rpc-url $RPC
+cast balance $WV --ether --rpc-url $RPC
+
+# Corrigé : "Not owner", solde 5 ETH
+cast send $PF "claimAirdrop()" --private-key $KEY0 --rpc-url $RPC
+cast balance $WF --ether --rpc-url $RPC
 ```
+
+Pour repartir de zéro, arrêter Anvil (Ctrl+C), le relancer et redéployer.
