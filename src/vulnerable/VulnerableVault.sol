@@ -13,7 +13,7 @@ contract VulnerableVault {
         require(amount > 0, "No balance");
 
         // BUG: sends money BEFORE updating the balance
-        (bool ok, ) = msg.sender.call{value: amount}("");
+        (bool ok,) = msg.sender.call{value: amount}("");
         require(ok, "Transfer failed");
 
         balances[msg.sender] = 0;

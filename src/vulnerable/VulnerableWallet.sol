@@ -13,7 +13,7 @@ contract VulnerableWallet {
     // BUG: authenticates with tx.origin instead of msg.sender
     function transferTo(address payable to, uint256 amount) external {
         require(tx.origin == owner, "Not owner");
-        (bool ok, ) = to.call{value: amount}("");
+        (bool ok,) = to.call{value: amount}("");
         require(ok, "Transfer failed");
     }
 

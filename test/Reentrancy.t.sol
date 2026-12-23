@@ -28,8 +28,8 @@ contract ReentrancyTest is Test {
         attacker.attack{value: 1 ether}();
         vm.stopPrank();
 
-        assertEq(vault.totalFunds(), 0);        // vault drained
-        assertEq(attacker.stolen(), 6 ether);   // attacker holds 6 ETH
+        assertEq(vault.totalFunds(), 0); // vault drained
+        assertEq(attacker.stolen(), 6 ether); // attacker holds 6 ETH
     }
 
     // The same exploit is BLOCKED on the fixed vault
@@ -45,11 +45,11 @@ contract ReentrancyTest is Test {
         attacker.attack{value: 1 ether}();
         vm.stopPrank();
 
-        assertEq(vault.totalFunds(), 5 ether);  // funds intact
-        assertEq(attacker.stolen(), 0);         // attacker gets nothing
+        assertEq(vault.totalFunds(), 5 ether); // funds intact
+        assertEq(attacker.stolen(), 0); // attacker gets nothing
     }
 
-        // FUZZ: for any amounts, the fixed vault keeps the funds safe
+    // FUZZ: for any amounts, the fixed vault keeps the funds safe
     function testFuzz_FixedVaultKeepsFunds(uint256 honestAmount, uint256 attackAmount) public {
         honestAmount = bound(honestAmount, 1 ether, 10 ether);
         attackAmount = bound(attackAmount, 1 ether, 10 ether);

@@ -14,8 +14,8 @@ contract FixedVault is ReentrancyGuard {
         uint256 amount = balances[msg.sender];
         require(amount > 0, "No balance");
 
-        balances[msg.sender] = 0;                       // 1. update state FIRST
-        (bool ok, ) = msg.sender.call{value: amount}(""); // 2. then send money
+        balances[msg.sender] = 0; // 1. update state FIRST
+        (bool ok,) = msg.sender.call{value: amount}(""); // 2. then send money
         require(ok, "Transfer failed");
     }
 

@@ -23,7 +23,7 @@ contract FixedTreasury is AccessControl {
 
     // Only the admin can withdraw
     function withdrawAll() external onlyRole(DEFAULT_ADMIN_ROLE) {
-        (bool ok, ) = msg.sender.call{value: address(this).balance}("");
+        (bool ok,) = msg.sender.call{value: address(this).balance}("");
         require(ok, "Transfer failed");
     }
 }
