@@ -1,0 +1,99 @@
+'forge clean' running (wd: C:\Users\user\Desktop\ethershield)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: C:\Users\user\Desktop\ethershield)
+INFO:Detectors:
+Detector: arbitrary-send-eth
+FixedSigVault.withdrawWithSig(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#21-35) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#33)
+FixedTreasury.withdrawAll() (src/fixed/FixedTreasury.sol#25-28) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/fixed/FixedTreasury.sol#26)
+Attacker.attack() (src/vulnerable/Attacker.sol#16-20) sends eth to arbitrary user
+	Dangerous calls:
+	- vault.deposit{value: 1000000000000000000}() (src/vulnerable/Attacker.sol#18)
+VulnerableSigVault.withdrawWithSig(address,uint256,bytes) (src/vulnerable/VulnerableSigVault.sol#13-23) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#21)
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-18) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20):
+	External calls:
+	- (ok,None) = msg.sender.call{value: amount}() (src/vulnerable/VulnerableVault.sol#16)
+	State variables written after the call(s):
+	- balances[msg.sender] = 0 (src/vulnerable/VulnerableVault.sol#19)
+	VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#5) can be used in cross function reentrancies:
+	- VulnerableVault.balances (src/vulnerable/VulnerableVault.sol#5)
+	- VulnerableVault.deposit() (src/vulnerable/VulnerableVault.sol#7-9)
+	- VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: tx-origin
+VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-18) uses tx.origin for authorization: require(bool,string)(tx.origin == owner,Not owner) (src/vulnerable/VulnerableWallet.sol#15)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: missing-zero-check
+FixedSigVault.withdrawWithSig(address,uint256,uint256,bytes).to (src/fixed/FixedSigVault.sol#21) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#33)
+FixedWallet.transferTo(address,uint256).to (src/fixed/FixedWallet.sol#14) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/fixed/FixedWallet.sol#16)
+VulnerableSigVault.constructor(address)._signer (src/vulnerable/VulnerableSigVault.sol#7) lacks a zero-check on :
+		- signer = _signer (src/vulnerable/VulnerableSigVault.sol#8)
+VulnerableSigVault.withdrawWithSig(address,uint256,bytes).to (src/vulnerable/VulnerableSigVault.sol#13) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#21)
+VulnerableTreasury.setOwner(address).newOwner (src/vulnerable/VulnerableTreasury.sol#16) lacks a zero-check on :
+		- owner = newOwner (src/vulnerable/VulnerableTreasury.sol#17)
+VulnerableWallet.transferTo(address,uint256).to (src/vulnerable/VulnerableWallet.sol#14) lacks a zero-check on :
+		- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: timestamp
+FixedSigVault.withdrawWithSig(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#21-35) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= deadline,Signature expired) (src/fixed/FixedSigVault.sol#23)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+VulnerableSigVault._recover(bytes32,bytes) (src/vulnerable/VulnerableSigVault.sol#29-41) uses assembly
+	- INLINE ASM (src/vulnerable/VulnerableSigVault.sol#34-38)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in FixedSigVault.withdrawWithSig(address,uint256,uint256,bytes) (src/fixed/FixedSigVault.sol#21-35):
+	- (ok,None) = to.call{value: amount}() (src/fixed/FixedSigVault.sol#33)
+Low level call in FixedTreasury.withdrawAll() (src/fixed/FixedTreasury.sol#25-28):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/fixed/FixedTreasury.sol#26)
+Low level call in FixedVault.withdraw() (src/fixed/FixedVault.sol#13-20):
+	- (ok,None) = msg.sender.call{value: amount}() (src/fixed/FixedVault.sol#18)
+Low level call in FixedWallet.transferTo(address,uint256) (src/fixed/FixedWallet.sol#14-18):
+	- (ok,None) = to.call{value: amount}() (src/fixed/FixedWallet.sol#16)
+Low level call in VulnerableSigVault.withdrawWithSig(address,uint256,bytes) (src/vulnerable/VulnerableSigVault.sol#13-23):
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableSigVault.sol#21)
+Low level call in VulnerableTreasury.withdrawAll() (src/vulnerable/VulnerableTreasury.sol#25-29):
+	- (ok,None) = msg.sender.call{value: address(this).balance}() (src/vulnerable/VulnerableTreasury.sol#27)
+Low level call in VulnerableVault.withdraw() (src/vulnerable/VulnerableVault.sol#11-20):
+	- (ok,None) = msg.sender.call{value: amount}() (src/vulnerable/VulnerableVault.sol#16)
+Low level call in VulnerableWallet.transferTo(address,uint256) (src/vulnerable/VulnerableWallet.sol#14-18):
+	- (ok,None) = to.call{value: amount}() (src/vulnerable/VulnerableWallet.sol#16)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: missing-inheritance
+FixedVault (src/fixed/FixedVault.sol#6-25) should inherit from IVault (src/vulnerable/Attacker.sol#4-7)
+FixedWallet (src/fixed/FixedWallet.sol#4-23) should inherit from IWallet (src/vulnerable/PhishingAttack.sol#4-6)
+VulnerableVault (src/vulnerable/VulnerableVault.sol#4-25) should inherit from IVault (src/vulnerable/Attacker.sol#4-7)
+VulnerableWallet (src/vulnerable/VulnerableWallet.sol#4-23) should inherit from IWallet (src/vulnerable/PhishingAttack.sol#4-6)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: immutable-states
+Attacker.vault (src/vulnerable/Attacker.sol#10) should be immutable 
+FixedWallet.owner (src/fixed/FixedWallet.sol#5) should be immutable 
+PhishingAttack.attacker (src/vulnerable/PhishingAttack.sol#10) should be immutable 
+PhishingAttack.wallet (src/vulnerable/PhishingAttack.sol#9) should be immutable 
+VulnerableSigVault.signer (src/vulnerable/VulnerableSigVault.sol#5) should be immutable 
+VulnerableWallet.owner (src/vulnerable/VulnerableWallet.sol#5) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (30 contracts with 102 detectors), 33 result(s) found
