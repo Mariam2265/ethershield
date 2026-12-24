@@ -28,3 +28,7 @@ La démo Anvil montre l'attaque sur le contrat vulnérable uniquement.
 - Les fonds restent bloqués si personne ne trouve la réponse.
 - Une réponse facile à deviner peut être inscrite par n'importe qui avant la fermeture.
 - Une réponse ou un sel divulgué avant la fermeture annule la protection.
+
+## Analyse Slither
+Slither ne détecte pas le front-running. Sur `FixedPuzzle`, la seule alerte est `low-level-calls`
+(information : le retour est vérifié).
