@@ -13,7 +13,7 @@ contract FixedWallet {
     // FIX: authenticates with msg.sender (the direct caller)
     function transferTo(address payable to, uint256 amount) external {
         require(msg.sender == owner, "Not owner");
-        (bool ok, ) = to.call{value: amount}("");
+        (bool ok,) = to.call{value: amount}("");
         require(ok, "Transfer failed");
     }
 

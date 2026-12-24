@@ -66,10 +66,7 @@ contract ReentrancyInvariantTest is Test {
 
     // Rule 1: vault balance = total deposited - total withdrawn
     function invariant_BalanceMatchesAccounting() public view {
-        assertEq(
-            address(vault).balance,
-            handler.ghostDeposited() - handler.ghostWithdrawn()
-        );
+        assertEq(address(vault).balance, handler.ghostDeposited() - handler.ghostWithdrawn());
     }
 
     // Rule 2: the vault can always pay everything it owes

@@ -25,9 +25,9 @@ contract AccessControlTest is Test {
         assertEq(address(t).balance, 5 ether);
 
         vm.startPrank(hacker);
-        t.setFee(100);          // changes a critical parameter
-        t.setOwner(hacker);     // takes ownership
-        t.withdrawAll();        // drains the funds
+        t.setFee(100); // changes a critical parameter
+        t.setOwner(hacker); // takes ownership
+        t.withdrawAll(); // drains the funds
         vm.stopPrank();
 
         assertEq(t.owner(), hacker);
@@ -55,9 +55,9 @@ contract AccessControlTest is Test {
         t.grantRole(feeRole, hacker);
         vm.stopPrank();
 
-        assertEq(t.feePercent(), 1);               // fee unchanged
-        assertEq(address(t).balance, 5 ether);     // funds intact
-        assertEq(hacker.balance, 0);               // attacker gets nothing
+        assertEq(t.feePercent(), 1); // fee unchanged
+        assertEq(address(t).balance, 5 ether); // funds intact
+        assertEq(hacker.balance, 0); // attacker gets nothing
     }
 
     // The legitimate admin can still do their job
@@ -73,7 +73,7 @@ contract AccessControlTest is Test {
 
         vm.prank(admin);
         t.withdrawAll();
-        assertEq(admin.balance, 15 ether);         // 10 + 5
+        assertEq(admin.balance, 15 ether); // 10 + 5
     }
 
     // FUZZ: any random address without a role cannot change the fee

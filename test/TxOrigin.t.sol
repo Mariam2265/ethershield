@@ -42,8 +42,8 @@ contract TxOriginTest is Test {
         phishing.claimAirdrop();
         vm.stopPrank();
 
-        assertEq(wallet.totalFunds(), 0);       // wallet drained
-        assertEq(hacker.balance, 5 ether);      // hacker holds the funds
+        assertEq(wallet.totalFunds(), 0); // wallet drained
+        assertEq(hacker.balance, 5 ether); // hacker holds the funds
     }
 
     // The same phishing attack is BLOCKED on the fixed wallet
@@ -61,8 +61,8 @@ contract TxOriginTest is Test {
         phishing.claimAirdrop();
         vm.stopPrank();
 
-        assertEq(wallet.totalFunds(), 5 ether);  // funds intact
-        assertEq(hacker.balance, 0);             // hacker gets nothing
+        assertEq(wallet.totalFunds(), 5 ether); // funds intact
+        assertEq(hacker.balance, 0); // hacker gets nothing
     }
 
     // The legitimate owner can still use the fixed wallet

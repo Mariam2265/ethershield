@@ -24,9 +24,7 @@ contract TreasuryHandler is Test {
     }
 
     function attackGrantRole(uint8 which) public {
-        bytes32 role = which % 2 == 0
-            ? treasury.DEFAULT_ADMIN_ROLE()
-            : treasury.FEE_MANAGER_ROLE();
+        bytes32 role = which % 2 == 0 ? treasury.DEFAULT_ADMIN_ROLE() : treasury.FEE_MANAGER_ROLE();
         vm.prank(hacker);
         try treasury.grantRole(role, hacker) {} catch {}
     }

@@ -24,7 +24,7 @@ contract VulnerableTreasury {
 
     function withdrawAll() external {
         require(msg.sender == owner, "Not owner");
-        (bool ok, ) = msg.sender.call{value: address(this).balance}("");
+        (bool ok,) = msg.sender.call{value: address(this).balance}("");
         require(ok, "Transfer failed");
     }
 }
