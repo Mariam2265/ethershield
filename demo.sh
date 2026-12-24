@@ -11,4 +11,4 @@ echo "=== 1. Tests Forge ==="
 forge test -vv
 
 echo "=== 2. Signature Replay sur Anvil ==="
-forge script script/SignatureReplay.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
+forge script script/SignatureReplay.s.sol --rpc-url http://127.0.0.1:8545 --broadcastbash script/frontrunning-anvil.sh
