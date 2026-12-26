@@ -11,6 +11,9 @@ Laboratoire pédagogique de sécurité des smart contracts Ethereum : exploitati
 | Reentrancy | `VulnerableVault` | `FixedVault` | Checks-Effects-Interactions et/ou ReentrancyGuard |
 | Access Control | `VulnerableTreasury` | `FixedTreasury` | Rôles OpenZeppelin |
 | tx.origin | `VulnerableWallet` | `FixedWallet` | Vérification avec `msg.sender` |
+| Signature Replay | `VulnerableSigVault` | `FixedSigVault` | Nonce, expiration, EIP-712 |
+| Front-running / MEV | `VulnerablePuzzle` | `FixedPuzzle` | Commit-reveal |
+| Denial of Service | `VulnerableAuction` | `FixedAuction` | Pull payment |
 
 ## Installation
 
@@ -29,9 +32,12 @@ forge test
 forge test --match-contract ReentrancyTest -vv
 forge test --match-contract AccessControlTest -vv
 forge test --match-contract TxOriginTest -vv
+forge test --match-contract SignatureReplayTest -vv
+forge test --match-contract FrontRunningTest -vv
+forge test --match-contract DenialOfServiceTest -vv
 ```
 
-Les tests couvrent l'exploitation, la protection après correction, le fuzzing et les invariants.
+Les tests couvrent l'exploitation, la protection après correction et le fuzzing. Des tests d'invariants existent pour Reentrancy, Access Control et tx.origin.
 
 ## Analyse statique
 
@@ -118,6 +124,37 @@ cast balance $WV --ether --rpc-url $RPC
 # Corrigé : "Not owner", solde 5 ETH
 cast send $PF "claimAirdrop()" --private-key $KEY0 --rpc-url $RPC
 cast balance $WF --ether --rpc-url $RPC
+```
+
+### 6. Signature Replay
+
+```bash
+# Attaque (5 retraits avec une signature) puis replay bloqué sur le contrat corrigé
+forge script script/SignatureReplay.s.sol --rpc-url $RPC --broadcast
+```
+
+### 7. Front-running / MEV
+
+Le script démarre son propre Anvil (port 8546) et montre l'attaque sur le contrat vulnérable. La protection est vérifiée par les tests.
+
+```bash
+bash script/frontrunning-anvil.sh
+```
+
+### 8. Denial of Service
+
+Le script démarre son propre Anvil (port 8547).
+
+```bash
+bash script/dos-anvil.sh
+```
+
+## Démonstration automatique des failles 4 à 6
+
+Arrêter d'abord tout Anvil sur le port 8545. `demo.sh` lance tous les tests puis les trois démonstrations.
+
+```bash
+bash demo.sh
 ```
 
 Pour repartir de zéro, arrêter Anvil (Ctrl+C), le relancer et redéployer.
